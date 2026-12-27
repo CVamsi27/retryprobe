@@ -1,0 +1,20 @@
+{
+  "name": "@veillelabs/retryprobe",
+  "version": "0.1.0-alpha.1",
+  "description": "Check HTTP retry budgets across client and application layers in offline tests.",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/CVamsi27/retryprobe.git"},
+  "homepage": "https://github.com/CVamsi27/retryprobe#readme",
+  "bugs": "https://github.com/CVamsi27/retryprobe/issues",
+  "keywords": ["retry", "sdk", "http", "testing", "llm", "ci"],
+  "type": "module",
+  "exports": {".": {"types": "./retryprobe.d.mts", "import": "./retryprobe.mjs"}},
+  "types": "./retryprobe.d.mts",
+  "files": ["retryprobe.mjs", "retryprobe.d.mts"],
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test tests/budget.test.mjs",
+    "test:parity": "node --test tests/traces.test.mjs"
+  },
+  "publishConfig": {"access": "public", "tag": "alpha"}
+}

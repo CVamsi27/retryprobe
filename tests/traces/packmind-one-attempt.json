@@ -1,0 +1,49 @@
+{
+  "ok": {
+    "statuses": [
+      200
+    ],
+    "succeeded": true,
+    "reported_attempts": 1
+  },
+  "bad_request": {
+    "statuses": [
+      400
+    ],
+    "succeeded": false,
+    "reported_attempts": 1
+  },
+  "auth": {
+    "statuses": [
+      401
+    ],
+    "succeeded": false,
+    "reported_attempts": 1
+  },
+  "rate_limit": {
+    "statuses": [
+      429,
+      429,
+      429
+    ],
+    "succeeded": false,
+    "reported_attempts": 1
+  },
+  "outage": {
+    "statuses": [
+      503,
+      503,
+      503
+    ],
+    "succeeded": false,
+    "reported_attempts": 1
+  },
+  "recovery": {
+    "statuses": [
+      503,
+      200
+    ],
+    "succeeded": true,
+    "reported_attempts": 1
+  }
+}

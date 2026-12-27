@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            node: "22"
+          - python: "3.12"
+            node: "24"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: python3 -B -m unittest discover -s tests
+      - run: npm test
+      - run: npm run test:parity
+      - run: npm exec --yes --package=typescript@5.9.3 -- tsc --strict --noEmit --target es2022 --module nodenext tests/types.mts
+      - run: bash scripts/test-install.sh
+      - name: Exercise the SDK transports
+        if: matrix.python == '3.12'
+        run: |
+          python3 -m pip install -r examples/requirements-demo.txt
+          python3 -B -m unittest examples.openai_integration
+          npm install --ignore-scripts --no-save --package-lock=false openai@6.39.0
+          node --test examples/openai.integration.mjs

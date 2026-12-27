@@ -1,0 +1,45 @@
+{
+  "ok": {
+    "statuses": [
+      200
+    ],
+    "succeeded": true
+  },
+  "auth": {
+    "statuses": [
+      401
+    ],
+    "succeeded": false
+  },
+  "bad_request": {
+    "statuses": [
+      400
+    ],
+    "succeeded": false
+  },
+  "rate_limit": {
+    "statuses": [
+      429,
+      429,
+      429,
+      429
+    ],
+    "succeeded": false
+  },
+  "outage": {
+    "statuses": [
+      503,
+      503,
+      503,
+      503
+    ],
+    "succeeded": false
+  },
+  "recovery": {
+    "statuses": [
+      503,
+      200
+    ],
+    "succeeded": true
+  }
+}

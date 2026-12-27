@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retryprobe"
+version = "0.1.0a1"
+description = "Check HTTP retry budgets across client and application layers in offline tests."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+retryprobe = "retryprobe:main"
+
+[project.urls]
+Source = "https://github.com/CVamsi27/retryprobe"
+Issues = "https://github.com/CVamsi27/retryprobe/issues"
+
+[tool.setuptools]
+py-modules = ["retryprobe"]
