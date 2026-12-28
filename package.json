@@ -13,7 +13,7 @@
   "files": ["retryprobe.mjs", "retryprobe.d.mts"],
   "engines": {"node": ">=22"},
   "scripts": {
-    "test": "node --test tests/budget.test.mjs",
+    "test": "node --test tests/budget.test.mjs examples/cancellation.test.mjs examples/usage.test.mjs",
     "test:parity": "node --test tests/traces.test.mjs"
   },
   "publishConfig": {"access": "public", "tag": "alpha"}

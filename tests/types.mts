@@ -7,3 +7,4 @@ await collect(async send => ({succeeded: send() === 200, reported_attempts: 1}))
 await collect(send => send());
 // @ts-expect-error Callers must explicitly pick the total send budget.
 await assertBudget(() => false);
+await assertBudget(send => send() === 200, {maxAttempts: 1, stopOnExcess: true});
