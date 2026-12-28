@@ -81,3 +81,43 @@ test('quality thresholds reject invalid input and cannot override missing usage'
   const incomplete = {...b, passed: false, tokens: [null]};
   assert.equal(compare([a, incomplete], 2, [a, b], {minPassRate: 1}).tokenDelta, null);
 });
+
+const manifest = [
+  {id: b.id, baselineAttempts: 1, candidateAttempts: 1},
+  {id: a.id, baselineAttempts: 2, candidateAttempts: 1},
+];
+const shorter = {...a, tokens: [30]};
+
+test('an independent manifest accepts reordered tasks and different retry counts', () => {
+  const report = compare([b, shorter], 0, [a, b], {manifest, minPassRate: 1});
+  assert.equal(report.tokenDelta, -70);
+  assert.equal(report.candidate.attempts, 2);
+});
+
+test('a manifest catches the same task dropped or replaced on both sides', () => {
+  const other = {...b, id: 'privateTaskC'};
+  for (const rows of [[b], [b, other], [a, b, other]]) {
+    const report = compare(rows, 2, rows, {manifest});
+    assert.match(report.error, /task coverage/i);
+    assert.equal(report.tokenDelta, undefined);
+  }
+});
+
+test('a missing or reassigned attempt is caught even when aggregate counts agree', () => {
+  const missing = compare([shorter, b], 2, [shorter, b], {manifest});
+  assert.match(missing.error, /baseline.*attempt.*row 2/i);
+  const moved = compare([shorter, b], 2, [shorter, {...b, tokens: [20, 80]}], {manifest});
+  assert.match(moved.error, /baseline.*attempt/i);
+  const extra = compare([a, b], 2, [a, b], {manifest});
+  assert.match(extra.error, /candidate.*attempt.*row 2/i);
+});
+
+test('malformed manifests and unknown options fail closed without echoing IDs', () => {
+  const [first, second] = manifest;
+  for (const invalid of [null, [], {}, [first, first], [first, null],
+    [first, {...second, text: 'privateBody'}], [first, {id: a.id, baselineAttempts: 2}],
+    ...[0, -1, 1.5, '1', null].map(candidateAttempts => [first, {...second, candidateAttempts}])]) {
+    assert.ok(compare([shorter, b], 2, [a, b], {manifest: invalid}).error);
+  }
+  assert.ok(compare([shorter, b], 2, [a, b], {manifest, extra: 'privateBody'}).error);
+});

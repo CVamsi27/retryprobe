@@ -109,7 +109,20 @@ The synthetic run uses 70 fewer tokens and preserves both passes. Replace `[30]`
 
 To require a minimum quality level, include `"minPassRate": 0.9` alongside `baseline` and `candidate` in the input JSON. Set the threshold before evaluating. This example requires at least 90% of candidate tasks to pass. If both runs pass the same 8 of 32 cases, a shorter prompt would otherwise pass despite only 25% accuracy. A missed threshold sets `belowMinPassRate` to true and withholds the delta. Omitting this option preserves the original comparison.
 
-Exit 0 means total tokens did not increase, every baseline pass survived and any minimum pass rate was met. Exit 1 means more tokens, a lost pass or a missed threshold. `lostPassRows` uses one-based baseline row numbers. Exit 2 means incomplete evidence, mismatched sets, invalid input or a baseline with no passes. Verify the input against an independent manifest, since a case missing from both runs is invisible. Token counts alone cannot establish monetary savings, especially with different rates, caching or tokenizers.
+For an independent coverage check, start with the IDs from your evaluation plan. Count the sends for each ID at the transport layer in each run. Merge the following optional object into the example input.
+
+```json
+{
+  "manifest": [
+    {"id":"a","baselineAttempts":2,"candidateAttempts":1},
+    {"id":"b","baselineAttempts":1,"candidateAttempts":1}
+  ]
+}
+```
+
+Each ID must occur exactly once in the manifest and each run. Both counts must be positive integers. A missing task in both runs, a hidden retry or an attempt moved to the wrong task now exits 2 without a token difference. Deriving the manifest from the token arrays would hide those failures. Attempt count mismatches identify the run and one-based manifest row. A recorded request without usage still needs a `null` entry. Matching counts cannot verify the reported token values or distinguish two attempts swapped within a task.
+
+Exit 0 means total tokens did not increase, every baseline pass survived and any minimum pass rate was met. Exit 1 means more tokens, a lost pass or a missed threshold. `lostPassRows` uses one-based baseline row numbers. Exit 2 means incomplete evidence, mismatched sets, invalid input or a baseline with no passes. Without a manifest, only the two submitted runs are checked against each other. Token counts alone cannot establish monetary savings, especially with different rates, caching or tokenizers.
 
 ## When a job is retried too
 
