@@ -107,7 +107,9 @@ JSON
 
 The synthetic run uses 70 fewer tokens and preserves both passes. Replace `[30]` with `[30,null]` to simulate an interrupted stream. The example treats both `null` and zero as unknown, suppresses the delta and exits 2. For integrations like [this reported streaming case](https://github.com/openai/openai-agents-js/issues/995), record one entry even if the final usage event never arrives.
 
-Exit 0 means total tokens did not increase and every baseline pass survived. Exit 1 means more tokens or a lost pass. `lostPassRows` uses one-based baseline row numbers. Exit 2 means incomplete evidence, mismatched sets, invalid input or a baseline with no passes. Verify the input against an independent manifest, since a case missing from both runs is invisible. Token counts alone cannot establish monetary savings, especially with different rates, caching or tokenizers.
+To require a minimum quality level, include `"minPassRate": 0.9` alongside `baseline` and `candidate` in the input JSON. Set the threshold before evaluating. This example requires at least 90% of candidate tasks to pass. If both runs pass the same 8 of 32 cases, a shorter prompt would otherwise pass despite only 25% accuracy. A missed threshold sets `belowMinPassRate` to true and withholds the delta. Omitting this option preserves the original comparison.
+
+Exit 0 means total tokens did not increase, every baseline pass survived and any minimum pass rate was met. Exit 1 means more tokens, a lost pass or a missed threshold. `lostPassRows` uses one-based baseline row numbers. Exit 2 means incomplete evidence, mismatched sets, invalid input or a baseline with no passes. Verify the input against an independent manifest, since a case missing from both runs is invisible. Token counts alone cannot establish monetary savings, especially with different rates, caching or tokenizers.
 
 ## When a job is retried too
 

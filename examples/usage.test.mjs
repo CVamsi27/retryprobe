@@ -7,9 +7,9 @@ const cli = fileURLToPath(new URL('./compare-usage.mjs', import.meta.url));
 const a = {id: 'privateTaskA', passed: true, tokens: [80, 20]};
 const b = {id: 'privateTaskB', passed: true, tokens: [100]};
 
-function compare(candidate, status, baseline = [a, b]) {
+function compare(candidate, status, baseline = [a, b], options = {}) {
   const result = spawnSync(process.execPath, [cli], {
-    encoding: 'utf8', input: JSON.stringify({baseline, candidate}), timeout: 5000,
+    encoding: 'utf8', input: JSON.stringify({baseline, candidate, ...options}), timeout: 5000,
   });
   assert.equal(result.status, status, result.stderr || result.stdout);
   assert.doesNotMatch(result.stdout + result.stderr, /privateTask|privateBody/);
@@ -58,4 +58,26 @@ test('zero passes and malformed input never produce a savings claim', () => {
   const result = spawnSync(process.execPath, [cli], {input: '{"privateBody":', encoding: 'utf8'});
   assert.equal(result.status, 2);
   assert.doesNotMatch(result.stdout + result.stderr, /privateBody/);
+});
+
+test('an optional quality floor catches a cheaper but equally inaccurate candidate', () => {
+  const failed = {...b, passed: false};
+  const base = [a, failed];
+  const cheaper = [{...a, tokens: [10]}, failed];
+  assert.equal(compare(cheaper, 0, base).tokenDelta, -90);
+  const rejected = compare(cheaper, 1, base, {minPassRate: 0.9});
+  assert.deepEqual(rejected.lostPassRows, []);
+  assert.equal(rejected.belowMinPassRate, true);
+  assert.equal(rejected.tokenDelta, null);
+  assert.equal(compare(cheaper, 0, base, {minPassRate: 0.5}).belowMinPassRate, false);
+  assert.equal(compare([a, b], 0, base, {minPassRate: 1}).belowMinPassRate, false);
+});
+
+test('quality thresholds reject invalid input and cannot override missing usage', () => {
+  for (const minPassRate of [-0.1, 1.01, null, '0.9', true]) {
+    assert.ok(compare([a, b], 2, [a, b], {minPassRate}).error);
+  }
+  assert.ok(compare([a, b], 2, [a, b], {minPassRtae: 1}).error);
+  const incomplete = {...b, passed: false, tokens: [null]};
+  assert.equal(compare([a, incomplete], 2, [a, b], {minPassRate: 1}).tokenDelta, null);
 });

@@ -37,7 +37,11 @@ function summarize(rows) {
 }
 
 function compare(input) {
-  requireValid(Object.keys(input).length === 2);
+  const hasFloor = Object.hasOwn(input, 'minPassRate');
+  requireValid(Object.keys(input).length === (hasFloor ? 3 : 2));
+  if (hasFloor) {
+    requireValid(Number.isFinite(input.minPassRate) && input.minPassRate >= 0 && input.minPassRate <= 1);
+  }
   const before = summarize(input.baseline);
   const after = summarize(input.candidate);
   requireValid(before.outcomes.size === after.outcomes.size);
@@ -50,9 +54,15 @@ function compare(input) {
   }
   const baseline = before.metrics, candidate = after.metrics;
   const incomplete = !baseline.passed || baseline.unknownAttempts > 0 || candidate.unknownAttempts > 0;
-  const tokenDelta = incomplete || lostPassRows.length ? null : candidate.tokens - baseline.tokens;
+  const belowMinPassRate = hasFloor && candidate.passed / row < input.minPassRate;
+  const tokenDelta = incomplete || belowMinPassRate || lostPassRows.length
+    ? null : candidate.tokens - baseline.tokens;
   const report = {tasks: row, baseline, candidate, lostPassRows, tokenDelta};
-  const regression = lostPassRows.length > 0 || tokenDelta > 0;
+  if (hasFloor) {
+    report.minPassRate = input.minPassRate;
+    report.belowMinPassRate = belowMinPassRate;
+  }
+  const regression = belowMinPassRate || lostPassRows.length > 0 || tokenDelta > 0;
   return {report, status: incomplete ? 2 : regression ? 1 : 0};
 }
 
@@ -61,6 +71,6 @@ try {
   console.log(JSON.stringify(report, null, 2));
   process.exitCode = status;
 } catch {
-  console.log(JSON.stringify({error: 'Expected matching task IDs, boolean results and one token count or null per attempt.'}));
+  console.log(JSON.stringify({error: 'Expected matching task IDs, boolean results and one token count or null per attempt. Optional minPassRate must be a number from 0 to 1.'}));
   process.exitCode = 2;
 }
