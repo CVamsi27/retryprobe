@@ -1,6 +1,6 @@
 {
   "name": "@veillelabs/retryprobe",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Check HTTP retry budgets across client and application layers in offline tests.",
   "license": "MIT",
   "repository": {"type": "git", "url": "git+https://github.com/CVamsi27/retryprobe.git"},
