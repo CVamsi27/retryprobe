@@ -12,12 +12,12 @@ Use it when upgrading an SDK, adding a fallback or investigating rate limits. Ea
 
 ## Install the alpha
 
-Node users can run `npm install -D --ignore-scripts @veillelabs/retryprobe@0.1.0-alpha.1`. You can also install a versioned GitHub release asset for your runtime. [Release checksums](https://github.com/CVamsi27/retryprobe/releases/tag/v0.1.0-alpha.1) cover both files. Alternatively copy [retryprobe.py](https://github.com/CVamsi27/retryprobe/blob/main/retryprobe.py) or [retryprobe.mjs](https://github.com/CVamsi27/retryprobe/blob/main/retryprobe.mjs) and keep the MIT license.
+Node users can run `npm install -D --ignore-scripts @veillelabs/retryprobe@0.1.0-alpha.2`. You can also install a versioned GitHub release asset for your runtime. [Release checksums](https://github.com/CVamsi27/retryprobe/releases/tag/v0.1.0-alpha.2) cover both files. Alternatively copy [retryprobe.py](https://github.com/CVamsi27/retryprobe/blob/main/retryprobe.py) or [retryprobe.mjs](https://github.com/CVamsi27/retryprobe/blob/main/retryprobe.mjs) and keep the MIT license.
 
 ### Python 3.10+
 
 ```sh
-python -m pip install https://github.com/CVamsi27/retryprobe/releases/download/v0.1.0-alpha.1/retryprobe-0.1.0a1-py3-none-any.whl
+python -m pip install https://github.com/CVamsi27/retryprobe/releases/download/v0.1.0-alpha.2/retryprobe-0.1.0a2-py3-none-any.whl
 ```
 
 ```python
@@ -37,7 +37,7 @@ print(trace["recovery"])  # {'statuses': [503, 200], 'succeeded': True}
 ### Node.js 22+ · ESM and TypeScript
 
 ```sh
-npm install -D --ignore-scripts https://github.com/CVamsi27/retryprobe/releases/download/v0.1.0-alpha.1/veillelabs-retryprobe-0.1.0-alpha.1.tgz
+npm install -D --ignore-scripts https://github.com/CVamsi27/retryprobe/releases/download/v0.1.0-alpha.2/veillelabs-retryprobe-0.1.0-alpha.2.tgz
 ```
 
 ```js
