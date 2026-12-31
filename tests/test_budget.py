@@ -18,6 +18,24 @@ async def retry_once(next_status):
 
 
 class ApplicationCheck(unittest.TestCase):
+    def test_optional_ceiling_stops_extra_sends_even_when_caught(self):
+        responses = []
+
+        def repeated(send):
+            try:
+                for _ in range(9):
+                    responses.append(send())
+            except ValueError:
+                pass
+            return False
+
+        with self.assertRaisesRegex(ValueError, "ok: more than 2 sends"):
+            asyncio.run(check.assert_budget(repeated, max_attempts=2, stop_on_excess=True))
+        self.assertEqual(responses, [200, 200])
+        asyncio.run(check.assert_budget(retry_once, max_attempts=2, stop_on_excess=True))
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            asyncio.run(check.assert_budget(once, max_attempts=1, stop_on_excess="false"))
+
     def test_zero_retries_does_not_require_recovery(self):
         cases = asyncio.run(check.assert_budget(once, max_attempts=1))
         self.assertEqual(cases["recovery"], {"statuses": [503], "succeeded": False})

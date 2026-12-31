@@ -81,3 +81,14 @@ test('partial, excess or malformed result fields cannot reach the trace', async 
   }
   await assert.rejects(budget.collect(send => once(send) || {succeeded: false, reported_attempts: 1}), TypeError);
 });
+
+test('an optional ceiling stops excess sends even if a client swallows the exception', async () => {
+  const responses = [];
+  await assert.rejects(budget.assertBudget(send => {
+    try { for (let i = 0; i < 9; ++i) responses.push(send()); } catch {}
+    return false;
+  }, {maxAttempts: 2, stopOnExcess: true}), /ok: more than 2 sends/);
+  assert.deepEqual(responses, [200, 200]);
+  await budget.assertBudget(resilient, {maxAttempts: 3, stopOnExcess: true});
+  await assert.rejects(budget.assertBudget(once, {maxAttempts: 1, stopOnExcess: 'false'}), /boolean/);
+});

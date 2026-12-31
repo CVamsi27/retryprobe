@@ -78,7 +78,7 @@ def findings(data, budget):
             yield f"{name} failed. Check transient retry handling and response parsing."
 
 
-async def _run_case(operation, name, plan):
+async def _run_case(operation, name, plan, limit):
     statuses = []
     closed = False
     overflow = False
@@ -87,9 +87,9 @@ async def _run_case(operation, name, plan):
         nonlocal overflow
         if closed:
             raise RuntimeError(f"{name}: send after operation finished")
-        if len(statuses) >= MAX_SENDS:
+        if len(statuses) >= limit:
             overflow = True
-            raise ValueError(f"{name}: more than {MAX_SENDS} sends")
+            raise ValueError(f"{name}: more than {limit} sends")
         status = plan[min(len(statuses), len(plan) - 1)]
         statuses.append(status)
         return status
@@ -101,7 +101,7 @@ async def _run_case(operation, name, plan):
     finally:
         closed = True
     if overflow:
-        raise ValueError(f"{name}: more than {MAX_SENDS} sends")
+        raise ValueError(f"{name}: more than {limit} sends")
     if isinstance(result, dict) and result.keys() == {"succeeded", "reported_attempts"}:
         return {"statuses": statuses, **result}
     if not statuses or type(result) is not bool:
@@ -116,15 +116,22 @@ async def collect(operation):
     a valid application result and False for an expected provider error.
     To check a total, return a dict with succeeded and reported_attempts.
     """
-    cases = {key: await _run_case(operation, key, plan) for key, plan in PLANS.items()}
+    return await _run_cases(operation, MAX_SENDS)
+
+
+async def _run_cases(operation, limit):
+    cases = {key: await _run_case(operation, key, plan, limit) for key, plan in PLANS.items()}
     return _validate(cases)
 
 
-async def assert_budget(operation, *, max_attempts):
+async def assert_budget(operation, *, max_attempts, stop_on_excess=False):
     """Run directly inside an async test or via asyncio.run()."""
     if type(max_attempts) is not int or not 1 <= max_attempts <= MAX_SAFE_INT:
         raise ValueError("max_attempts must be a positive integer")
-    cases = await collect(operation)
+    if type(stop_on_excess) is not bool:
+        raise ValueError("stop_on_excess must be a boolean")
+    limit = min(max_attempts, MAX_SENDS) if stop_on_excess else MAX_SENDS
+    cases = await _run_cases(operation, limit)
     problems = list(findings(cases, max_attempts))
     if problems:
         raise AssertionError("\n".join(problems))

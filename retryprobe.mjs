@@ -3,10 +3,14 @@ const plans = {
   ok: [200], bad_request: [400], auth: [401],
   rate_limit: [429], outage: [503], recovery: [503, 200],
 };
-const maxSends = 100;
+const hardLimit = 100;
 
 /** Call nextStatus() once per transport send. Return a boolean application outcome. */
 export async function collect(operation) {
+  return runCases(operation, hardLimit);
+}
+
+async function runCases(operation, maxSends) {
   const cases = {};
   for (const [name, plan] of Object.entries(plans)) {
     const statuses = [];
@@ -51,11 +55,12 @@ export async function collect(operation) {
 }
 
 /** Throw with every policy failure so node:test and CI fail on a regression. */
-export async function assertBudget(operation, {maxAttempts} = {}) {
+export async function assertBudget(operation, {maxAttempts, stopOnExcess = false} = {}) {
   if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1) {
     throw RangeError('maxAttempts must be a positive integer');
   }
-  const cases = await collect(operation);
+  if (typeof stopOnExcess !== 'boolean') throw TypeError('stopOnExcess must be a boolean');
+  const cases = await runCases(operation, stopOnExcess ? Math.min(maxAttempts, hardLimit) : hardLimit);
   const problems = [];
   for (const [name, {statuses, succeeded, reported_attempts: reported}] of Object.entries(cases)) {
     const count = statuses.length;

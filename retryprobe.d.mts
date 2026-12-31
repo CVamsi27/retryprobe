@@ -11,4 +11,4 @@ export type Trace = Record<Scenario, {
 /** Record six scenarios. Call nextStatus once per HTTP send in the test transport. */
 export function collect(operation: Operation): Promise<Trace>;
 /** Check all six outcomes. The attempt ceiling includes the initial send. */
-export function assertBudget(operation: Operation, options: {maxAttempts: number}): Promise<Trace>;
+export function assertBudget(operation: Operation, options: {maxAttempts: number; stopOnExcess?: boolean}): Promise<Trace>;
